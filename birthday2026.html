@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Ligaya</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  height: 100%;
+  background: #0d0a07;
+  font-family: 'EB Garamond', Georgia, serif;
+  color: #3a2015;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 65% 65% at 35% 60%, rgba(38,20,7,0.95) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 72% 28%, rgba(24,8,18,0.7) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.envelope-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.envelope-stage.hidden {
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+  pointer-events: none;
+}
+
+.envelope {
+  position: relative;
+  width: 440px;
+  height: 296px;
+  cursor: pointer;
+  perspective: 900px;
+  transition: filter 0.4s ease, transform 0.4s ease;
+  filter: drop-shadow(0 14px 44px rgba(0,0,0,0.65));
+}
+
+.envelope:hover {
+  transform: translateY(-5px) rotate(-0.4deg);
+  filter: drop-shadow(0 22px 54px rgba(210,148,54,0.18)) drop-shadow(0 14px 44px rgba(0,0,0,0.65));
+}
+
+.envelope.open { cursor: default; }
+.envelope.open:hover { transform: none; filter: drop-shadow(0 14px 44px rgba(0,0,0,0.65)); }
+
+.env-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+}
+
+.env-body { background: #f0ddb4; z-index: 1; }
+
+.env-inside { background: #ddb96a; z-index: 2; opacity: 0.45; }
+
+.env-left {
+  background: #d2b076;
+  clip-path: polygon(0% 0%, 45% 43%, 0% 100%);
+  z-index: 3;
+}
+
+.env-right {
+  background: #d2b076;
+  clip-path: polygon(100% 0%, 55% 43%, 100% 100%);
+  z-index: 3;
+}
+
+.env-bottom {
+  background: #e6c888;
+  clip-path: polygon(0% 100%, 50% 42%, 100% 100%);
+  z-index: 4;
+}
+
+.env-flap {
+  background: #e8cc8e;
+  clip-path: polygon(0% 0%, 50% 55%, 100% 0%);
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10;
+  border-radius: 4px 4px 0 0;
+}
+
+.env-flap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(150deg, rgba(255,248,218,0.55) 0%, rgba(255,248,218,0) 48%);
+}
+
+.envelope.open .env-flap {
+  transform: rotateX(-188deg);
+}
+
+.wax-seal {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #7b1919;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  font-family: 'Playfair Display', serif;
+  font-size: 21px;
+  color: #f5d2b0;
+  box-shadow:
+    0 3px 14px rgba(0,0,0,0.55),
+    inset 0 1px 3px rgba(255,175,110,0.28),
+    0 0 0 2px rgba(195,135,70,0.28);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  user-select: none;
+}
+
+.envelope.open .wax-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+  pointer-events: none;
+}
+
+.open-hint {
+  color: #8a7054;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  font-style: italic;
+  animation: breathe 2.5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.letter-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 20px 80px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.75s ease;
+}
+
+.letter-stage.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.letter-paper {
+  background: #fdfaf4;
+  max-width: 580px;
+  width: 100%;
+  padding: 68px 76px;
+  border-radius: 2px;
+  box-shadow: 0 28px 90px rgba(0,0,0,0.72), 0 6px 24px rgba(0,0,0,0.4);
+  position: relative;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.letter-stage.visible .letter-paper {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.18s;
+}
+
+.letter-paper::before,
+.letter-paper::after {
+  content: '';
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #c8a96e 22%, #c8a96e 78%, transparent);
+}
+.letter-paper::before { top: 44px; }
+.letter-paper::after { bottom: 44px; }
+
+.letter-date {
+  display: block;
+  text-align: right;
+  font-style: italic;
+  font-size: 14px;
+  color: #9a7d5a;
+  margin-bottom: 38px;
+  letter-spacing: 0.05em;
+}
+
+.letter-salutation {
+  font-family: 'Playfair Display', serif;
+  font-size: 23px;
+  font-weight: 400;
+  font-style: italic;
+  color: #2a1710;
+  text-align: center;
+  margin-bottom: 34px;
+  line-height: 1.5;
+}
+
+.letter-body p {
+  font-size: 17.5px;
+  line-height: 1.92;
+  color: #3a2015;
+  margin-bottom: 22px;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.letter-body p:first-child::first-letter {
+  font-family: 'Playfair Display', serif;
+  font-size: 58px;
+  font-weight: 600;
+  color: #8b6914;
+  float: left;
+  line-height: 0.76;
+  margin: 6px 9px 0 -2px;
+}
+
+.letter-signature {
+  margin-top: 38px;
+  text-align: right;
+  font-size: 17px;
+  color: #3a2015;
+  line-height: 2;
+}
+
+.sig-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 25px;
+  font-style: italic;
+  color: #8b6914;
+  display: block;
+  margin-top: 2px;
+}
+
+.close-btn {
+  margin-top: 28px;
+  background: transparent;
+  border: 1px solid rgba(200,169,110,0.32);
+  color: #c8a96e;
+  padding: 10px 32px;
+  font-family: 'EB Garamond', serif;
+  font-size: 15px;
+  font-style: italic;
+  letter-spacing: 0.13em;
+  cursor: pointer;
+  border-radius: 2px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s ease, transform 0.5s ease, background 0.3s ease, border-color 0.3s ease;
+}
+
+.letter-stage.visible .close-btn {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.55s;
+}
+
+.close-btn:hover {
+  background: rgba(200,169,110,0.1);
+  border-color: rgba(200,169,110,0.55);
+}
+
+@media (max-width: 520px) {
+  .envelope { width: 320px; height: 216px; }
+  .wax-seal { width: 44px; height: 44px; font-size: 17px; }
+  .letter-paper { padding: 48px 30px; }
+  .letter-paper::before, .letter-paper::after { left: 28px; right: 28px; }
+  .letter-paper::before { top: 32px; }
+  .letter-paper::after { bottom: 32px; }
+  .letter-salutation { font-size: 19px; }
+  .letter-body p { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="envelope-stage" id="envelopeStage">
+  <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open birthday letter">
+    <div class="env-layer env-body"></div>
+    <div class="env-layer env-inside"></div>
+    <div class="env-layer env-left"></div>
+    <div class="env-layer env-right"></div>
+    <div class="env-layer env-bottom"></div>
+    <div class="env-layer env-flap"></div>
+    <div class="wax-seal">♡</div>
+  </div>
+  <p class="open-hint">— tap to open —</p>
+</div>
+
+<div class="letter-stage" id="letterStage">
+  <div class="letter-paper">
+    <span class="letter-date">May 10, 2026</span>
+
+    <p class="letter-salutation">Happy Birthday, My Ligaya!</p>
+
+    <div class="letter-body">
+      <p>I am so, so grateful to have a life knowing you, and a lucky one, because you are my love. You just make everything feel so easy and peaceful. I hope you feel the same way with me.</p>
+
+      <p>This past year with you has been a memorable experience. I've watched you try out new things, win, fail, and learn from it. I am a fan of your guts, mahal. The way you handle things, your courage, your sheer willingness, and your heart — it's just amazing. I want you to know that I see all of it. Every small effort, every struggle, every time you chose to keep going anyway.</p>
+
+      <p>Lagi kong naaalala the time you were deciding whether to transfer to U.P. I remember how you calculated the pros and cons of that decision. I remember how at first, you even regretted transferring and wished you didn't do it, that you should've just stayed and endured everything. But you didn't give up on that choice. Despite everything, despite the uncertainty and whatever it might cost you, you chose to take a leap of faith. And now, I can see that you are growing, thriving, belonging to a community that you belong. I was proud of you the moment you made that decision. I am still proud of you now. And I will keep being proud of you long after you've forgotten how brave that was.</p>
+
+      <p>You might not always notice yourself doing it, but I do. And it makes me proud to be the person beside you all throughout.</p>
+
+      <p>I know you're gonna keep growing, keep changing, keep becoming. And I'm excited for every version of you that's still to come. But please, don't change you, mahal. I love you exactly for who you are.</p>
+
+      <p>Here's to you, my love. I love you more than I know how to say, and I can't wait to keep figuring it out.</p>
+    </div>
+
+    <div class="letter-signature">
+      All of me,
+      <span class="sig-name">Owa</span>
+    </div>
+  </div>
+  <button class="close-btn" id="closeBtn">↩ close</button>
+</div>
+
+<script>
+var envelope = document.getElementById('envelope');
+var envelopeStage = document.getElementById('envelopeStage');
+var letterStage = document.getElementById('letterStage');
+var closeBtn = document.getElementById('closeBtn');
+var isOpen = false;
+
+function openLetter() {
+  if (isOpen) return;
+  isOpen = true;
+  envelope.classList.add('open');
+  setTimeout(function() { envelopeStage.classList.add('hidden'); }, 1300);
+  setTimeout(function() { letterStage.classList.add('visible'); }, 1950);
+}
+
+function closeLetter() {
+  isOpen = false;
+  letterStage.classList.remove('visible');
+  setTimeout(function() {
+    envelopeStage.classList.remove('hidden');
+    envelope.classList.remove('open');
+  }, 650);
+}
+
+envelope.addEventListener('click', openLetter);
+envelope.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLetter(); }
+});
+closeBtn.addEventListener('click', closeLetter);
+</script>
+</body>
+</html>
